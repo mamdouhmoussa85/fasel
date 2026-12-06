@@ -134,7 +134,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .chev.prev{inset-inline-start:8px}
 .chev.next{inset-inline-end:8px}
 .chev.backB{top:calc(var(--st) + 10px);bottom:auto;inset-inline-end:12px;inset-inline-start:auto;width:44px;height:44px;font-size:20px;border-radius:12px}
-.selAtt{position:absolute;top:calc(var(--st) + 10px);left:50%;transform:translateX(-50%);z-index:6;padding:6px 12px;font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap}
+.selAtt{position:absolute;top:calc(var(--st) + 56px);left:50%;transform:translateX(-50%);z-index:6;padding:6px 12px;font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.selWrap.fromL,.selWrap.fromR{animation:none}}
 /* evidence panel */
 .evp{position:absolute;inset-inline:12px;bottom:calc(var(--sb) + 128px);z-index:7;display:flex;flex-direction:column;gap:8px}
