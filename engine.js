@@ -72,7 +72,6 @@ export function evaluateOffer(state,input,tone='respect',over){
   const polite=tone==='respect';
   const repeat=n!==null&&r.last!==null&&(sell?n>=r.last:n<=r.last);
   if(accuse){
-    r.log.push({who:'me',text});
     if(p.accuseMode==='end'){finish(r,false);events.push({type:'accuse'});return {state:r,events}}
     r.patience=Math.max(0,r.patience-p.accuse);
     if(p.accuseMode==='hurt')nudgePrice(r,0.05,true);
