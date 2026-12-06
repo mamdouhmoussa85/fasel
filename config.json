@@ -1,0 +1,555 @@
+{
+ "version": "10.1",
+ "placeholder": false,
+ "attempts": {
+  "cap": 5,
+  "regenMinutes": 15,
+  "reward": 1
+ },
+ "audio": {
+  "volume": 0.2,
+  "fadeMs": 1500,
+  "duck": 0.03
+ },
+ "stars": {
+  "max": 3,
+  "mediumMin": 0.45,
+  "highMin": 0.75
+ },
+ "extraValues": {
+  "شنطة": 25,
+  "تعديل": 8,
+  "كارت": 12,
+  "توصيل": 10,
+  "استبدال": 8
+ },
+ "sellers": [
+  {
+   "id": "sayed",
+   "name": "عم سيد",
+   "role": "بياع الخضار",
+   "item": "طماطم وخيار",
+   "icon": "🍅",
+   "avatar": 3,
+   "mode": "buy",
+   "levels": [
+    {
+     "start": 25,
+     "turns": 10,
+     "threshold": 20,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 14
+    },
+    {
+     "start": 26,
+     "turns": 9,
+     "threshold": 20,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 15
+    },
+    {
+     "start": 28,
+     "turns": 8,
+     "threshold": 20,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 17
+    },
+    {
+     "start": 30,
+     "turns": 7,
+     "threshold": 21,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 19
+    },
+    {
+     "start": 32,
+     "turns": 9,
+     "threshold": 23,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 21
+    },
+    {
+     "start": 34,
+     "turns": 11,
+     "threshold": 24,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 23
+    },
+    {
+     "start": 36,
+     "turns": 11,
+     "threshold": 25,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 26
+    }
+   ],
+   "canLie": false,
+   "profile": {
+    "honesty": "never",
+    "start": 100,
+    "polite": 6,
+    "lowball": 14,
+    "repeat": 12,
+    "accuse": 18,
+    "aggr": 10,
+    "insult": "end",
+    "accuseMode": "hurt",
+    "regen": 4,
+    "step": 0.35,
+    "firstStep": 0.35,
+    "maxMoves": 99,
+    "lowballBelow": 0.55
+   }
+  },
+  {
+   "id": "tuktuk",
+   "name": "الأسطى",
+   "role": "سواق التوك توك",
+   "item": "مشوار توك توك",
+   "icon": "🛺",
+   "avatar": 4,
+   "mode": "buy",
+   "levels": [
+    {
+     "start": 35,
+     "turns": 10,
+     "threshold": 28,
+     "styleMin": 1,
+     "seconds": 90,
+     "real": 19
+    },
+    {
+     "start": 40,
+     "turns": 9,
+     "threshold": 31,
+     "styleMin": 1,
+     "seconds": 80,
+     "real": 23
+    },
+    {
+     "start": 45,
+     "turns": 8,
+     "threshold": 33,
+     "styleMin": 1,
+     "seconds": 70,
+     "real": 27
+    },
+    {
+     "start": 50,
+     "turns": 7,
+     "threshold": 36,
+     "styleMin": 1,
+     "seconds": 60,
+     "real": 32
+    },
+    {
+     "start": 60,
+     "turns": 9,
+     "threshold": 41,
+     "styleMin": 1,
+     "seconds": 50,
+     "real": 39
+    },
+    {
+     "start": 67,
+     "turns": 11,
+     "threshold": 44,
+     "styleMin": 1,
+     "seconds": 40,
+     "real": 45
+    },
+    {
+     "start": 74,
+     "turns": 11,
+     "threshold": 48,
+     "styleMin": 1,
+     "seconds": 30,
+     "real": 52
+    }
+   ],
+   "canLie": true,
+   "profile": {
+    "honesty": "excuses",
+    "start": 100,
+    "polite": 3,
+    "lowball": 8,
+    "repeat": 12,
+    "accuse": 22,
+    "aggr": 8,
+    "insult": "end",
+    "accuseMode": "hurt",
+    "regen": 3,
+    "step": 0.22,
+    "firstStep": 0.55,
+    "maxMoves": 99,
+    "lowballBelow": 0.45
+   }
+  },
+  {
+   "id": "scrap",
+   "name": "بتاع الروبابيكيا",
+   "role": "بيشتري الخردة",
+   "item": "راديو قديم",
+   "icon": "📻",
+   "avatar": 27,
+   "mode": "sell",
+   "levels": [
+    {
+     "start": 60,
+     "turns": 10,
+     "threshold": 87,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 120
+    },
+    {
+     "start": 55,
+     "turns": 9,
+     "threshold": 88,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 110
+    },
+    {
+     "start": 50,
+     "turns": 8,
+     "threshold": 89,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 100
+    },
+    {
+     "start": 45,
+     "turns": 7,
+     "threshold": 87,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 90
+    },
+    {
+     "start": 40,
+     "turns": 9,
+     "threshold": 85,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 80
+    },
+    {
+     "start": 35,
+     "turns": 11,
+     "threshold": 82,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 70
+    },
+    {
+     "start": 30,
+     "turns": 11,
+     "threshold": 78,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 62
+    }
+   ],
+   "canLie": false,
+   "profile": {
+    "honesty": "never",
+    "start": 100,
+    "polite": 1,
+    "lowball": 2,
+    "repeat": 5,
+    "accuse": 3,
+    "aggr": 4,
+    "insult": "end",
+    "accuseMode": "shrug",
+    "regen": 2,
+    "step": 0.26,
+    "firstStep": 0.26,
+    "maxMoves": 99,
+    "lowballBelow": 0.3
+   }
+  },
+  {
+   "id": "mechanic",
+   "name": "ريس الميكانيكي",
+   "role": "ورشة تصليح",
+   "item": "تصليح العربية",
+   "icon": "🔧",
+   "avatar": 12,
+   "mode": "buy",
+   "levels": [
+    {
+     "start": 300,
+     "turns": 10,
+     "threshold": 246,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 168
+    },
+    {
+     "start": 330,
+     "turns": 9,
+     "threshold": 258,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 192
+    },
+    {
+     "start": 360,
+     "turns": 8,
+     "threshold": 269,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 214
+    },
+    {
+     "start": 400,
+     "turns": 7,
+     "threshold": 288,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 244
+    },
+    {
+     "start": 450,
+     "turns": 9,
+     "threshold": 315,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 281
+    },
+    {
+     "start": 495,
+     "turns": 11,
+     "threshold": 339,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 317
+    },
+    {
+     "start": 540,
+     "turns": 11,
+     "threshold": 364,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 353
+    }
+   ],
+   "canLie": true,
+   "profile": {
+    "honesty": "parts",
+    "start": 100,
+    "polite": 2,
+    "lowball": 10,
+    "repeat": 10,
+    "accuse": 30,
+    "aggr": 10,
+    "insult": "end",
+    "accuseMode": "walkout",
+    "regen": 2,
+    "step": 0.5,
+    "firstStep": 0.5,
+    "maxMoves": 3,
+    "lowballBelow": 0.4
+   }
+  },
+  {
+   "id": "broker",
+   "name": "الحاج سمسار",
+   "role": "سمسار شقق",
+   "item": "مفتاح شقة",
+   "icon": "🔑",
+   "avatar": 2,
+   "mode": "buy",
+   "levels": [
+    {
+     "start": 4000,
+     "turns": 10,
+     "threshold": 3280,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 2600
+    },
+    {
+     "start": 4500,
+     "turns": 9,
+     "threshold": 3510,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 2950
+    },
+    {
+     "start": 5000,
+     "turns": 8,
+     "threshold": 3700,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 3300
+    },
+    {
+     "start": 5500,
+     "turns": 7,
+     "threshold": 3960,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 3600
+    },
+    {
+     "start": 6000,
+     "turns": 9,
+     "threshold": 4200,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 3850
+    },
+    {
+     "start": 6500,
+     "turns": 11,
+     "threshold": 4472,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 4100
+    },
+    {
+     "start": 7000,
+     "turns": 11,
+     "threshold": 4760,
+     "styleMin": 1,
+     "seconds": 0,
+     "real": 4300
+    }
+   ],
+   "canLie": true,
+   "profile": {
+    "honesty": "smooth",
+    "start": 100,
+    "polite": 1,
+    "lowball": 2,
+    "repeat": 4,
+    "accuse": 5,
+    "aggr": 3,
+    "insult": "raise",
+    "accuseMode": "priceUp",
+    "regen": 8,
+    "step": 0.22,
+    "firstStep": 0.22,
+    "maxMoves": 99,
+    "lowballBelow": 0.35
+   }
+  },
+  {
+   "id": "zaeema",
+   "name": "الزعيمة",
+   "role": "بوتيك الأزياء",
+   "item": "فستان سهرة",
+   "icon": "👗",
+   "avatar": 23,
+   "mode": "buy",
+   "levels": [
+    {
+     "start": 1500,
+     "turns": 11,
+     "threshold": 1230,
+     "styleMin": 3,
+     "seconds": 0,
+     "real": 900
+    },
+    {
+     "start": 1700,
+     "turns": 10,
+     "threshold": 1326,
+     "styleMin": 3,
+     "seconds": 0,
+     "real": 1030
+    },
+    {
+     "start": 1900,
+     "turns": 8,
+     "threshold": 1406,
+     "styleMin": 3,
+     "seconds": 0,
+     "real": 1160
+    },
+    {
+     "start": 2200,
+     "turns": 7,
+     "threshold": 1584,
+     "styleMin": 3,
+     "seconds": 0,
+     "real": 1360
+    },
+    {
+     "start": 2500,
+     "turns": 9,
+     "threshold": 1750,
+     "styleMin": 3,
+     "seconds": 0,
+     "real": 1560
+    },
+    {
+     "start": 2800,
+     "turns": 11,
+     "threshold": 1926,
+     "styleMin": 3,
+     "seconds": 0,
+     "real": 1760
+    },
+    {
+     "start": 3100,
+     "turns": 11,
+     "threshold": 2108,
+     "styleMin": 3,
+     "seconds": 0,
+     "real": 1960
+    }
+   ],
+   "canLie": true,
+   "profile": {
+    "honesty": "status",
+    "start": 100,
+    "polite": 2,
+    "lowball": 18,
+    "repeat": 10,
+    "accuse": 0,
+    "aggr": 15,
+    "insult": "end",
+    "accuseMode": "end",
+    "regen": 0,
+    "step": 0.45,
+    "firstStep": 0.45,
+    "maxMoves": 3,
+    "lowballBelow": 0.5,
+    "rudeLimit": 2
+   }
+  }
+ ],
+ "cities": [
+  "القاهرة",
+  "المنوفية",
+  "الإسكندرية",
+  "بورسعيد",
+  "الغردقة",
+  "الأقصر",
+  "أسوان"
+ ],
+ "rules": {
+  "lieBonus": 0.18,
+  "falsePenalty": 20,
+  "repeatCost": 8,
+  "lowCost": 10,
+  "normalCost": 4,
+  "styleBonus": 3
+ },
+ "messages": {
+  "unclear": "مش فاهم العرض، اكتبه أو قوله تاني.",
+  "finished": "مدن جديدة تحت التطوير",
+  "hint": "ابدأ باحترام، وحسّن عرضك تدريجيًا. جرّب طلب قيمة إضافية."
+ }
+}
