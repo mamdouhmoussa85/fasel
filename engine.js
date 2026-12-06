@@ -101,7 +101,7 @@ export function evaluateOffer(state,input,tone='respect',over){
   if(p.rudeLimit&&r.rude>=p.rudeLimit&&(tone==='aggressive'||!serious)){finish(r,false);events.push({type:'fail'});return {state:r,events}}
   if(p.accuseMode==='priceUp'&&!serious)nudgePrice(r,0.05,true);
   // concession: only a serious, improving, respectful offer moves him
-  if(n!==null&&improved&&serious&&polite&&tone!=='aggressive'&&r.moves<p.maxMoves){
+  if(n!==null&&improved&&serious&&polite&&tone!=='aggressive'&&r.moves<(r.cfg.moves??p.maxMoves)){
     const step=r.moves===0?(p.firstStep??p.step):p.step;
     const target=sell?Math.min(n,realOf(r)):Math.max(n,realOf(r));
     const next=r.price+(target-r.price)*step;
