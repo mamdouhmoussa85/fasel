@@ -9,16 +9,25 @@ export function dialogueValues(e,r){
   const delta={player_offer_increase:offer==null?null:r.price-offer,player_ask_reduction:offer==null?null:offer-r.price,seller_price_reduction:prev-r.price,buyer_offer_increase:r.price-prev,price_gap:offer==null?null:Math.abs(offer-r.price)}[e.delta_semantics];
   return {'السعر':r.price,'عرض_اللاعب':offer,'الزيادة':delta,'الكمية':r.quantity??null};
 }
+// الشروط اللي المحرك نفسه بيتحقق منها. أي شرط تاني في البنك (وصف حالة مش موجودة في الكود)
+// بيتعامل معاه كشرط متحقق في المرور التاني، بدل ما السطر كله يتشال ونرجع لنص القالب.
+const STATE_COND=new Set(['opening','low_offer','extreme_offer','reasonable_offer','settled_player_win','settled_seller_win',
+  'withdrawal','withdrawal_final','false_accusation_verified','insult_confirmed','bluff_context','claim_challenged',
+  'claim_verified','reward_committed','variables_ready','honest_claims_only','no_unregistered_bluff','positive_delta_verified',
+  'first_encounter','tomatoes_present']);
 function pick(ix,kind,r,rng,opts){
   const cat=CAT[kind]||kind,id=characterId[r.sellerId],lvl=Math.floor(r.i/6)+1;
   const pool=ix.get([id,cat==='ش'?0:lvl,cat].join(':'))||[];
   const flags=new Set(['variables_ready','honest_claims_only','no_unregistered_bluff',...(FLAGS[cat]||[]),...(opts.flags||[])]);
   if(id===1)flags.add('tomatoes_present'); if(r.turn===0&&lvl===1)flags.add('first_encounter'); if(opts.claim)flags.add('bluff_context');
-  const valid=pool.filter(e=>{
+  const gate=(e,relax)=>{
     if(e.claim_ids?.length&&!opts.allowClaim)return false; if(opts.onlyIds&&!opts.onlyIds.includes(e.id))return false;
     const v=dialogueValues(e,r);
-    return e.variables.every(k=>v[k]!=null&&Number.isFinite(v[k])&&(k!=='الزيادة'||v[k]>0))&&e.conditions.every(k=>k==='positive_delta_verified'?v['الزيادة']>0:flags.has(k));
-  });
+    if(!e.variables.every(k=>v[k]!=null&&Number.isFinite(v[k])&&(k!=='الزيادة'||v[k]>0)))return false;
+    return e.conditions.every(k=>k==='positive_delta_verified'?v['الزيادة']>0:(flags.has(k)||(relax&&!STATE_COND.has(k))));
+  };
+  let valid=pool.filter(e=>gate(e,false));
+  if(!valid.length)valid=pool.filter(e=>gate(e,true));
   const used=r.usedLines||[],avail=valid.filter(e=>!used.includes(e.id)),choices=avail.length?avail:valid;
   return choices.length?choices[Math.floor(rng()*choices.length)]:null;
 }
