@@ -59,7 +59,7 @@ function go(node,kind){
   app.replaceChildren(node);
 }
 function home(){
-  motion=false;SND.music('cairo');
+  motion=false;SND.world('home');
   const s=el(`<section class="screen home"></section>`);
   const st=makeStage(BLOB['home.webp']||'home.webp',false);s.append(st,el(`<div class="scrimT"></div>`),
     el(`<div class="hudTop wood"><div class="coins"><i class="dot"></i><span id="hc">${profile.coins}</span></div><div class="pat"></div><div>مستوى ${Math.floor((profile.unlocked||0)/6)+1}</div></div>`),
@@ -71,7 +71,7 @@ function home(){
 }
 /* ---------- map: 7 cities, 6 sellers each; last two cities stay locked ---------- */
 function mapScreen(sel){
-  motion=false;SND.music('cairo');
+  motion=false;SND.world('city');
   const un=profile.unlocked||0;
   const cur=sel??Math.min(Math.floor(un/6),PLAY_CITIES-1);
   const s=el(`<section class="screen map"></section>`);
@@ -96,7 +96,7 @@ function mapScreen(sel){
 }
 /* ---------- seller select: full unmodified image, wooden name plate, dots ---------- */
 function sellerSelect(city,sel){
-  motion=false;SND.music('souk');
+  motion=false;SND.world('city');
   const un=profile.unlocked||0;
   const s=el(`<section class="screen select"></section>`);
   s.append(el(`<div class="selTitle wood">${CITIES[city]} · اختار بياعك</div>`));
@@ -124,7 +124,7 @@ function sellerSelect(city,sel){
 }
 let R=null,tone='respect',rng=Math.random,busy=false,sc=null;
 async function startRound(i,kind){
-  SND.music('souk');
+  SND.world('city');
   if(!MASTER){const j=await (await fetch('master.json')).json();MASTER=j;IX=buildIndex(j)}
   const seller=CFG.sellers[i%6],lvl=Math.floor(i/6);R=createRound(seller,lvl,i);R.usedLines=[];busy=false;tone='respect';
   const first=line(IX,'intro',R,rng);R.usedLines.push(first.id);
