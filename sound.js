@@ -1,7 +1,7 @@
 // sound.js — قناة صوت رئيسية واحدة: موسيقى + واجهة + أصوات بياعين (مستوى لكل قناة)
 // المؤثرات متولدة بالكود (Web Audio) بصفر تكلفة تحميل. الموسيقى ملفات حلقية بتشتغل بعد أول لمسة.
 let ctx=null,master,uiG,musicG,voiceG;
-let unlocked=false,muted=false,worldName='',pendingWorld='',amb=null,ambTimer=null;
+let unlocked=false,muted=false,worldName='',pendingWorld='',amb=null;
 const loops={};   // {cairo:{a,g}, souk:{a,g}}
 const LOOP_GAIN=.32, AMB_GAIN=.5, XFADE=1.2;
 try{muted=localStorage.getItem('fasel.mute')==='1'}catch{}
@@ -15,8 +15,8 @@ function ac(){
     musicG=ctx.createGain();musicG.gain.value=.32;musicG.connect(master);
     voiceG=ctx.createGain();voiceG.gain.value=1;voiceG.connect(master);
     document.addEventListener('visibilitychange',()=>{
-      if(document.hidden){ctx.suspend();Object.values(loops).forEach(l=>{try{l.a.pause()}catch{}});clearTimeout(ambTimer)}
-      else if(!muted){ctx.resume();const n=loopOf();if(n)n.a.play().catch(()=>{});if(worldName==='city')ambTick()}
+      if(document.hidden){ctx.suspend();Object.values(loops).forEach(l=>{try{l.a.pause()}catch{}});if(amb)try{amb.a.pause()}catch{}}
+      else if(!muted){ctx.resume();const n=loopOf();if(n)n.a.play().catch(()=>{});if(worldName==='city'&&amb)try{amb.a.play()}catch{}}
     });
   }
   return ctx;
@@ -31,8 +31,8 @@ export function setMuted(m){
   muted=!!m;try{localStorage.setItem('fasel.mute',m?'1':'0')}catch{}
   if(!ctx)return;
   master.gain.value=m?0:1;
-  if(m){Object.values(loops).forEach(l=>{try{l.a.pause()}catch{}});clearTimeout(ambTimer)}
-  else{const n=loopOf();if(n)n.a.play().catch(()=>{});if(worldName==='city')ambTick()}
+  if(m){Object.values(loops).forEach(l=>{try{l.a.pause()}catch{}});if(amb)try{amb.a.pause()}catch{}}
+  else{const n=loopOf();if(n)n.a.play().catch(()=>{});if(worldName==='city'&&amb)try{amb.a.play()}catch{}}
 }
 // تهدية الموسيقى ووقف مؤثرات الواجهة وقت تسجيل الميكروفون
 export function duck(on){
@@ -60,39 +60,16 @@ function ramp(param,to,sec){
   param.setValueAtTime(param.value,c.currentTime);
   param.linearRampToValueAtTime(to,c.currentTime+sec);
 }
-// دوشة السوق: همس الزحمة + دمدمة المدينة + أصوات بعيدة كل شوية (كلها متولدة بالكود)
+// دوشة السوق: تسجيل السوق اللي هو بعته (souk-amb.mp3) بيلف تحت موسيقى السوق
 function ambience(){
   if(amb)return amb;
-  const c=ac();
-  const g=c.createGain();g.gain.value=0;g.connect(musicG);
-  const s=c.createBufferSource();s.buffer=noise();s.loop=true;
-  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=520;bp.Q.value=.6;
-  const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=170;
-  const lg=c.createGain();lg.gain.value=.5;
-  const lfo=c.createOscillator();lfo.frequency.value=.08;
-  const lfoG=c.createGain();lfoG.gain.value=.2;
-  lfo.connect(lfoG);lfoG.connect(lg.gain);
-  s.connect(bp);bp.connect(hp);hp.connect(lg);lg.connect(g);
-  const s2=c.createBufferSource();s2.buffer=noise();s2.loop=true;
-  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=150;
-  const g2=c.createGain();g2.gain.value=.3;
-  s2.connect(lp);lp.connect(g2);g2.connect(g);
-  s.start();s2.start();lfo.start();
-  amb={g};
+  const a=new Audio();a.loop=true;a.preload='auto';
+  const s1=document.createElement('source');s1.src=`souk-amb.mp3`;s1.type='audio/mpeg';
+  a.append(s1);
+  const g=ac().createGain();g.gain.value=0;
+  const n=ac().createMediaElementSource(a);n.connect(g);g.connect(musicG);
+  amb={g,a};
   return amb;
-}
-function ambTick(){
-  clearTimeout(ambTimer);
-  if(!amb||!unlocked||muted||worldName!=='city'||amb.g.gain.value<.01)return;
-  const c=ac(),t=c.currentTime+.05,far=Math.random()<.5;
-  const src=c.createBufferSource();src.buffer=noise();
-  const f=c.createBiquadFilter();f.type=far?'bandpass':'lowpass';
-  f.frequency.value=far?1600+Math.random()*900:300;f.Q.value=far?6:1;
-  const eg=c.createGain(),dur=far?.25:.9;
-  eg.gain.setValueAtTime(0,t);eg.gain.linearRampToValueAtTime(far?.1:.14,t+.02);
-  eg.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  src.connect(f);f.connect(eg);eg.connect(amb.g);src.start(t);src.stop(t+dur+.05);
-  ambTimer=setTimeout(ambTick,2600+Math.random()*4200);
 }
 // world('home') | world('city') — نفس العالم ما بيعملش حاجة، فمفيش إعادة تشغيل ولا رجوع للحن الرئيسية جوه المدينة
 export function world(name){
@@ -106,8 +83,8 @@ export function world(name){
   ramp(inL.g.gain,LOOP_GAIN,XFADE);
   ramp(outL.g.gain,0,XFADE);
   setTimeout(()=>{if(outL.g.gain.value<.01)try{outL.a.pause()}catch{}},XFADE*1000+300);
-  if(city){ramp(ambience().g.gain,AMB_GAIN,1.5);ambTick()}
-  else if(amb){ramp(amb.g.gain,0,XFADE);clearTimeout(ambTimer)}
+  if(city){const a=ambience();if(!muted)a.a.play().catch(()=>{});ramp(a.g.gain,AMB_GAIN,1.5)}
+  else if(amb){ramp(amb.g.gain,0,XFADE);setTimeout(()=>{if(amb.g.gain.value<.01)try{amb.a.pause()}catch{}},XFADE*1000+300)}
 }
 export function music(name){world(name==='souk'?'city':'home')}
 
@@ -154,4 +131,5 @@ export function sfx(name){
 export function voiceFor(lineId){return null}
 export function _state(){return {unlocked,muted,world:worldName,ctxState:ctx?ctx.state:'none',
   playing:Object.keys(loops).filter(k=>loops[k]&&!loops[k].a.paused),
+  ambPlaying:!!(amb&&!amb.a.paused&&amb.a.readyState>=2),ambSrc:amb?amb.a.currentSrc.split('/').pop():null,
   gains:{cairo:loops.cairo?+loops.cairo.g.gain.value.toFixed(3):0,souk:loops.souk?+loops.souk.g.gain.value.toFixed(3):0,amb:amb?+amb.g.gain.value.toFixed(3):0}}}

@@ -15,7 +15,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.screen{animation:none}}
 /* art stage */
-.stage{position:absolute;inset:0;overflow:hidden;background:#1b0f07}
+.stage{position:absolute;inset:0;overflow:hidden;background:linear-gradient(160deg,#3b2212,#150b05 70%)}
 .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;transform-origin:50% 100%;will-change:transform,opacity;pointer-events:none;user-select:none}
 .stage img.top{opacity:0;transition:opacity 150ms linear}
 .stage img.top.on{opacity:1}
@@ -47,7 +47,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .exit{font-size:13px;padding:3px 10px;color:var(--paper);background:#0004;border-radius:10px;white-space:nowrap}
 .card{position:absolute;inset-inline-start:12px;top:calc(var(--st) + 66px);width:128px;padding:9px 11px 8px;transform:rotate(-2.5deg);z-index:4}
 [dir=rtl] .card{transform:rotate(2.5deg)}
-.card .it{font-size:12px;opacity:.75}.card .pr{font-size:30px;font-weight:900;line-height:1.15;margin:1px 0 2px}.card .of{font-size:12px;opacity:.8}
+.card .it{font-size:12px;opacity:.75}.card .pr{font-size:30px;font-weight:900;line-height:1.15;margin:1px 0 2px;white-space:nowrap}.card .pr.big{font-size:22px;letter-spacing:-.4px}.card .of{font-size:12px;opacity:.8}
+.card .sellTag{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:6px;background:#b3261e;color:#fff;font-size:11px;font-weight:900;transform:rotate(1.5deg)}
 .card.flash{animation:flash .5s var(--ease)}@keyframes flash{0%{transform:rotate(2.5deg) scale(1.08)}100%{transform:rotate(2.5deg)}}
 .chat{position:absolute;inset-inline:12px;bottom:calc(var(--sb) + 148px);max-height:34%;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:4px 2px;scrollbar-width:none;z-index:4}
 .chat::-webkit-scrollbar{display:none}.chat{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%);mask-image:linear-gradient(180deg,transparent 0,#000 14%)}.mic{display:flex;align-items:center;justify-content:center}
@@ -65,7 +66,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .mic{width:46px;height:46px;border-radius:50%;font-size:21px;background:radial-gradient(circle at 35% 30%,#ffe28a,var(--gold) 50%,var(--gold2));box-shadow:0 0 0 2px #a9701c,0 3px 0 #7a4d12;flex:none}
 .mic.rec{animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 7px #f6c64f55,0 0 0 2px #a9701c}}
 .send{height:46px;padding:0 20px;font-size:19px;flex:none}
-.toast{position:absolute;top:calc(var(--st) + 70px);left:50%;transform:translateX(-50%);z-index:30;padding:9px 16px;font-size:14px;font-weight:700;border-radius:20px;background:#2a160aee;color:var(--paper);box-shadow:0 0 0 1.5px var(--copper2);animation:pop .2s var(--ease) both}
+.toast{position:absolute;top:calc(var(--st) + 70px);left:50%;transform:translateX(-50%);z-index:45;padding:9px 16px;font-size:14px;font-weight:700;border-radius:20px;background:#2a160aee;color:var(--paper);box-shadow:0 0 0 1.5px var(--copper2);animation:pop .2s var(--ease) both}
 /* result */
 .res .dim{position:absolute;inset:0;background:#120a05b8}
 .rc{position:absolute;inset-inline:18px;top:50%;transform:translateY(-58%);padding:22px 20px 20px;text-align:center;animation:rise .3s var(--ease) both}
@@ -89,7 +90,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 @media (prefers-reduced-motion:reduce){.inSlide,.inBack,.inFade,.dimmer{animation:none}}
 /* map */
 .map .mapImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-.cityHot{position:absolute;transform:translate(-50%,34px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px;z-index:4}
+.cityHot{position:absolute;transform:translate(-50%,34px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px;z-index:6}
 .cityName{font-size:15px;font-weight:900;color:#fff3d0;text-shadow:0 2px 4px #000c,0 0 10px #0008;white-space:nowrap}
 .cityHot.on .cityName{color:var(--gold)}
 .pips{display:flex;gap:3.5px}
@@ -97,11 +98,20 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .pip.done{background:radial-gradient(circle at 35% 30%,#fff3b0,var(--gold) 45%,var(--gold2));box-shadow:0 0 0 1.5px #8a5a14}
 .pip.next{background:#fff;box-shadow:0 0 0 1.5px var(--gold),0 0 8px var(--gold)}
 .cityHot .lockI{font-size:12px;filter:drop-shadow(0 1px 2px #000)}
-.mapCard{position:absolute;inset-inline:14px;bottom:calc(var(--sb) + 16px);padding:14px 16px;z-index:5;text-align:right}
+.mapCard{position:absolute;inset-inline:14px;bottom:calc(var(--sb) + 16px);padding:14px 16px;z-index:5;text-align:right;pointer-events:none}
+.mapCard .btn{pointer-events:auto}
 .mapCard h3{margin:0 0 4px;font-size:21px;font-weight:900}
 .mapCard p{margin:0 0 10px;font-size:14px;opacity:.85}
 .mapCard .btn{width:100%;height:50px;font-size:20px}
 .snd{font-size:13px;padding:3px 10px;color:var(--paper);background:#0004;border-radius:10px}
+.homeB{font-size:16px;padding:2px 9px;line-height:1.35}
+.att{font-size:12px;font-weight:700;color:var(--paper);background:#0004;border-radius:10px;padding:3px 8px;white-space:nowrap}
+.att.none{background:#b3261e;color:#fff}
+/* in-game dialog (replaces window.confirm) */
+.dlg{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:#120a05c9}
+.dlgCard{padding:18px 18px 14px;max-width:340px;width:100%;text-align:center;animation:rise .22s var(--ease) both}
+.dlgCard p{margin:0 0 14px;font-size:17px;line-height:1.6}
+.dlgRow{display:flex;gap:10px}.dlgRow .btn{flex:1;height:50px;font-size:19px}
 /* seller select */
 .select{background:#1b0f07}
 .selTitle{position:absolute;top:calc(var(--st) + 10px);inset-inline-start:12px;z-index:6;padding:8px 14px;font-weight:900;font-size:16px;color:var(--gold);border-radius:12px}
@@ -110,7 +120,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .selWrap.fromR{animation:slR .22s var(--ease) both}
 @keyframes slL{from{opacity:0;transform:translateX(-14%)}to{opacity:1;transform:none}}
 @keyframes slR{from{opacity:0;transform:translateX(14%)}to{opacity:1;transform:none}}
-.selImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.selImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%}
 .selWrap::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#3b2212,#150b05 80%)}
 .selImg{z-index:1}
 .namePlate{position:absolute;inset-inline:34px;bottom:calc(var(--sb) + 128px);z-index:3;padding:10px 16px;text-align:center;border-radius:14px}
@@ -123,7 +133,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .chev{position:absolute;top:46%;z-index:6;width:44px;height:64px;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--gold);background:#2a160acc;box-shadow:0 0 0 1.5px var(--copper2);border-radius:12px}
 .chev.prev{inset-inline-start:8px}
 .chev.next{inset-inline-end:8px}
-.chev.backB{top:auto;bottom:calc(var(--sb) + 34px);left:8px;right:auto;width:40px;height:52px;font-size:22px}
+.chev.backB{top:calc(var(--st) + 10px);bottom:auto;inset-inline-end:12px;inset-inline-start:auto;width:44px;height:44px;font-size:20px;border-radius:12px}
+.selAtt{position:absolute;top:calc(var(--st) + 10px);left:50%;transform:translateX(-50%);z-index:6;padding:6px 12px;font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.selWrap.fromL,.selWrap.fromR{animation:none}}
 /* evidence panel */
 .evp{position:absolute;inset-inline:12px;bottom:calc(var(--sb) + 128px);z-index:7;display:flex;flex-direction:column;gap:8px}
@@ -139,8 +150,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .rc{max-height:86%;overflow-y:auto;scrollbar-width:none}
 .rc::-webkit-scrollbar{display:none}
 .rc h1.over{color:#a06414}
-.res .dim{z-index:20}
-.res .rc{z-index:21}
-.res .dim{z-index:20}
-.res .rc{z-index:21}
-.res .rb{z-index:22}
+.res > *:not(.dim):not(.rc):not(.rb){pointer-events:none}
+.res .dim{z-index:30}
+.res .rc{z-index:31}
+.res .rb{z-index:32}

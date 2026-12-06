@@ -17,7 +17,7 @@ const SAYED={calm:'calm',thinking:'waiting',annoyed:'annoyed',angry:'angry',figh
 const MOOD={calm:'calm',thinking:'thinking',annoyed:'annoyed',angry:'angry',fighting:'angry',happy:'happy'};
 const art=(id,mood)=>id==='sayed'?`sayed-${SAYED[mood]}.jpg`:`${FILE[id]||id}-${MOOD[mood]}.jpg`;
 const CITIES=["القاهرة","المنوفية","الإسكندرية","بورسعيد","الغردقة","الأقصر","أسوان"];
-const CITY_POS=[[53,32],[41,18],[19,9],[77,8],[76,46],[53,64],[52,80]];
+const CITY_POS=[[53,32],[41,18],[19,9],[77,8],[76,46],[53,62],[46,71]];
 const SOUK={0:'سوق الخان'};
 const PLAY_CITIES=7; // level configs exist for 5 cities; the last two stay "قريب"
 const DIFF=['سهل','سهل شوية','متوسط','صعب شوية','صعب','صعب جدًا','الأصعب'];
@@ -35,6 +35,24 @@ async function fetchProgress(url,onp){
 }
 function toast(msg){const t=el(`<div class="toast">${msg}</div>`);app.firstElementChild?.append(t);setTimeout(()=>t.remove(),1800)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function dealsWord(n){return n===1?'آخر صفقة':n===2?'آخر صفقتين':n>=3&&n<=10?`آخر ${n} صفقات`:`آخر ${n} صفقة`}
+const fmtMin=ms=>{const m=Math.max(1,Math.ceil((ms||0)/60000));return m===1?'دقيقة':m===2?'دقيقتين':m<=10?`${m} دقايق`:`${m} دقيقة`};
+function preloadArt(src,ms=1600){return new Promise(res=>{const i=new Image();let done=false;const fin=()=>{if(!done){done=true;res(true)}};i.onload=()=>{(i.decode?i.decode().catch(fin):Promise.resolve()).then(fin)};i.onerror=fin;setTimeout(fin,ms);i.src=src})}
+// محاولات اللعب: 5 محاولات، واحدة ترجع كل 15 دقيقة
+function att(){const c=CFG.attempts||{cap:5,regenMinutes:15,reward:1};const now=Date.now(),ms=c.regenMinutes*60000;
+  let s=profile.att;if(!s||typeof s.left!=='number'){s=profile.att={left:c.cap,at:now};save()}
+  if(s.left<c.cap){const ticks=Math.floor((now-s.at)/ms);if(ticks>0){s.left=Math.min(c.cap,s.left+ticks*(c.reward||1));s.at+=ticks*ms;save()}}
+  else s.at=now;
+  return {left:s.left,cap:c.cap,nextMs:s.left>=c.cap?0:Math.max(0,ms-(now-s.at))}}
+function useAtt(){const a=att();if(a.left<=0)return false;profile.att.left=a.left-1;if(a.left>=a.cap)profile.att.at=Date.now();save();return true}
+// حوار اللعبة بدل window.confirm
+function askDialog(msg,okLabel,onOk,cancelLabel='كمّل'){
+  const w=el(`<div class="dlg"><div class="dlgCard paper"><p>${esc(msg)}</p><div class="dlgRow"><button class="btn btnGold" id="dok">${esc(okLabel)}</button><button class="btn btnWood wood" id="dcancel">${esc(cancelLabel)}</button></div></div></div>`);
+  app.append(w);
+  const close=()=>w.remove();
+  w.querySelector('#dok').onclick=()=>{close();onOk()};
+  w.querySelector('#dcancel').onclick=close;
+  return w}
 
 /* ---------- art stage with 150 ms crossfade and the approved idle motion (Sayed only) ---------- */
 const PERIOD=5000,SMAX=0.012,DRIFT=3,T0=performance.now();
@@ -89,9 +107,22 @@ function mapScreen(sel){
   const open=cur<PLAY_CITIES&&stg(cur,0)<=un;
   const card=el(`<div class="mapCard paper"><h3>${CITIES[cur]} · ${SOUK[cur]||'السوق'}</h3><p>${!open?(cur<PLAY_CITIES?'خلّص السوق اللي قبلها الأول':'مدن جديدة تحت التطوير'):done===6?'خلّصت السوق ده كله · العب تاني وأحسّن درجتك':`${done} من 6 بياعين خلصوا · الجاي: ${CFG.sellers[nextJ].name}`}</p><button class="btn btnGold" id="enter" ${open?'':'disabled'}>ادخل السوق</button></div>`);
   if(open)card.querySelector('#enter').onclick=()=>sellerSelect(cur,nextJ??0);
-  s.append(el(`<div class="hudTop wood"><div class="coins"><i class="dot"></i><span>${profile.coins}</span></div><div>مستوى ${Math.min(PLAY_CITIES,Math.floor(un/6)+1)}</div><button class="snd" id="snd">صوت</button></div>`),card);
+  s.append(el(`<div class="hudTop wood"><div class="coins"><i class="dot"></i><span>${profile.coins}</span></div><div class="att" id="att"></div><div>مستوى ${Math.min(PLAY_CITIES,Math.floor(un/6)+1)}</div><button class="snd" id="snd">صوت</button><button class="snd homeB" id="homeB" aria-label="الرئيسية">⌂</button></div>`),card);
   const sndB=s.querySelector('#snd'),paintSnd=()=>sndB.textContent=SND.isMuted()?'صامت':'صوت';paintSnd();
   sndB.onclick=()=>{SND.unlock();SND.setMuted(!SND.isMuted());paintSnd()};
+  s.querySelector('#homeB').onclick=()=>home();
+  const attEl=s.querySelector('#att'),enterB=card.querySelector('#enter'),enterLabel=enterB.textContent;
+  let attTick=null;
+  const paintAtt=()=>{
+    const a=att();
+    attEl.textContent=`محاولات ${a.left}/${a.cap}`;
+    attEl.classList.toggle('none',a.left<=0);
+    if(a.left<=0){enterB.disabled=true;enterB.textContent=`خلصت المحاولات · محاولة جديدة بعد ${fmtMin(a.nextMs)}`}
+    else if(enterB.disabled&&open){enterB.disabled=false;enterB.textContent=enterLabel}
+    clearInterval(attTick);
+    if(a.left<a.cap)attTick=setInterval(()=>{if(!s.isConnected){clearInterval(attTick);return}paintAtt()},15000);
+  };
+  paintAtt();
   go(s,'fade');
 }
 /* ---------- seller select: full unmodified image, wooden name plate, dots ---------- */
@@ -99,17 +130,20 @@ function sellerSelect(city,sel){
   motion=false;SND.world('city');
   const un=profile.unlocked||0;
   const s=el(`<section class="screen select"></section>`);
-  s.append(el(`<div class="selTitle wood">${CITIES[city]} · اختار بياعك</div>`));
+  const aSel=att();
+  s.append(el(`<div class="selTitle wood">${CITIES[city]} · اختار بياعك</div>`),el(`<div class="selAtt wood">محاولات ${aSel.left}/${aSel.cap}</div>`));
   const move=d=>{const j=(+s.dataset.j+d+6)%6;render(j,d>0?'r':'l')};
   const prev=el(`<button class="chev prev" aria-label="البياع السابق">❮</button>`),next=el(`<button class="chev next" aria-label="البياع الجاي">❯</button>`);
   prev.onclick=()=>move(-1);next.onclick=()=>move(1);
-  const back=el(`<button class="chev backB" aria-label="رجوع">❮</button>`);back.onclick=()=>mapScreen(city);
+  const back=el(`<button class="chev backB" aria-label="رجوع للخريطة">⟵</button>`);back.onclick=()=>mapScreen(city);
   s.append(prev,next,back);
   let tx=null;
   s.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
   s.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>40)move(dx<0?1:-1)},{passive:true});
   function render(j,dir){
     const seller=CFG.sellers[j],open=stg(city,j)<=un;
+    preloadArt(art(seller.id,'calm'));
+    preloadArt(art(seller.id,'calm'));
     const wrap=el(`<div class="selWrap${dir==='l'?' fromL':dir==='r'?' fromR':''}"></div>`);
     const btn=el(`<button class="btn btnGold big" id="fs" ${open?'':'disabled'}>${open?'فاصل معاه':'لسه مقفول · خلّص اللي قبله'}</button>`);
     if(open)btn.onclick=()=>startRound(stg(city,j),'fadeIn');
@@ -124,18 +158,23 @@ function sellerSelect(city,sel){
 }
 let R=null,tone='respect',rng=Math.random,busy=false,sc=null;
 async function startRound(i,kind){
+  const aNow=att();
+  if(aNow.left<=0){toast(`خلصت المحاولات · محاولة جديدة بعد ${fmtMin(aNow.nextMs)}`);return}
+  useAtt();
   SND.world('city');
   if(!MASTER){const j=await (await fetch('master.json')).json();MASTER=j;IX=buildIndex(j)}
   const seller=CFG.sellers[i%6],lvl=Math.floor(i/6);R=createRound(seller,lvl,i);R.usedLines=[];busy=false;tone='respect';
   const first=line(IX,'intro',R,rng);R.usedLines.push(first.id);
   const bluff=activateBluff(R,{master:MASTER,ix:IX},'opening');
   R.log.push({who:'him',text:bluff||first.text});
-  const mood=roundMood(R),s=el(`<section class="screen round"></section>`);sc=s;
+  const mood=roundMood(R);
+  await preloadArt(art(seller.id,mood));
+  const s=el(`<section class="screen round"></section>`);sc=s;
   const st=makeStage(art(seller.id,mood),true);s.st=st;
   st.preload(['calm','thinking','annoyed','angry','fighting','happy'].map(m=>art(seller.id,m)));
   s.append(st,el(`<div class="scrimT"></div>`),el(`<div class="scrimB"></div>`),
    el(`<div class="hudTop wood"><div class="coins"><i class="dot"></i><span>${profile.coins}</span></div><div class="pat"><span>الصبر</span><div class="patBar"><i id="pb" style="width:100%"></i></div></div><div class="turn" id="tn"></div><button class="exit" id="ex">خروج</button></div>`),
-   el(`<div class="card paper" id="card"><div class="it">${esc(seller.item)}</div><div class="pr" id="pr"></div><div class="of" id="of"></div></div>`),
+   el(`<div class="card paper${R.mode==='sell'?' sellCard':''}" id="card"><div class="it">${esc(seller.item)}</div><div class="pr" id="pr"></div><div class="of" id="of"></div>${R.mode==='sell'?'<div class="sellTag">إنت اللي بتبيع</div>':''}</div>`),
    el(`<div class="chat" id="chat"></div>`),
    el(`<div class="evp" id="evp" hidden></div>`),
    el(`<div class="row2"><button class="pill" id="tn2">أسلوب محترم</button><button class="pill" id="acc">اتهام بالكذب</button><button class="pill" id="ev" hidden>فحص الدليل</button></div>`),
@@ -143,7 +182,7 @@ async function startRound(i,kind){
   go(s,kind);paint(true);
   s.querySelector('#send').onclick=()=>submit(s.querySelector('#in').value);
   s.querySelector('#in').onkeydown=e=>{if(e.key==='Enter')submit(e.target.value)};
-  s.querySelector('#ex').onclick=()=>{if(confirm('لو خرجت دلوقتي هتخسر المحاولة. تخرج؟'))sellerSelect(Math.floor(R.i/6),R.i%6)};
+  s.querySelector('#ex').onclick=()=>askDialog('لو خرجت دلوقتي هتخسر المحاولة. تخرج؟','تخرج',()=>sellerSelect(Math.floor(R.i/6),R.i%6));
   const names={respect:'أسلوب محترم',neutral:'أسلوب عادي',aggressive:'ضغط وعند'},order=['respect','neutral','aggressive'];
   s.querySelector('#tn2').onclick=e=>{tone=order[(order.indexOf(tone)+1)%3];e.target.textContent=names[tone];e.target.classList.toggle('on',tone==='aggressive')};
   s.querySelector('#acc').onclick=()=>{s.querySelector('#in').value='إنت بتكدب؟'};
@@ -152,9 +191,9 @@ async function startRound(i,kind){
 }
 function paint(first){
   const s=sc;if(!s||!R)return;
-  s.querySelector('#pr').textContent=`${R.price} جنيه`;
-  s.querySelector('#of').textContent=R.last==null?'ابدأ بعرضك':`عرضك: ${R.last} جنيه`;
-  s.querySelector('#tn').textContent=`الدور ${R.turn}/${R.cfg.turns}`;
+  const prEl=s.querySelector('#pr');prEl.textContent=`${R.price} جنيه`;prEl.classList.toggle('big',Math.abs(R.price)>=1000);
+  s.querySelector('#of').textContent=R.last==null?(R.mode==='sell'?'حدد سعرك':'ابدأ بعرضك'):`${R.mode==='sell'?'طلبك':'عرضك'}: ${R.last} جنيه`;
+  s.querySelector('#tn').textContent=`الدور ${Math.min(R.turn+1,R.cfg.turns)}/${R.cfg.turns}`;
   const pb=s.querySelector('#pb');pb.style.width=R.patience+'%';pb.className=R.patience>50?'':R.patience>28?'mid':'low';
   const chat=s.querySelector('#chat'),have=chat.children.length;
   R.log.filter(m=>m.text).slice(have).forEach(m=>chat.append(el(`<div class="b ${m.who}">${esc(m.text)}</div>`)));
@@ -203,7 +242,8 @@ async function submit(text){
 }
 function result(){
   const win=R.state==='win',s=sc,sell=R.mode==='sell';
-  const saved=Math.max(0,sell?R.price-R.cfg.start:R.cfg.start-R.price);
+  const paid=Number.isFinite(R.price)?R.price:Math.round(R.cfg.start);
+  const saved=Math.max(0,sell?paid-R.cfg.start:R.cfg.start-paid);
   const seller=CFG.sellers.find(x=>x.id===R.sellerId);
   profile.history??=[];
   const skillPct=win?Math.round((R.skill??0)*100):0;
@@ -221,6 +261,7 @@ function result(){
   const trend=!prev?'':skillPct>prev.k?'<span class="up">▲ بتحسّن عن آخر مرة</span>':skillPct<prev.k?'<span class="dn">▼ أقل من آخر مرة</span>':'<span class="tag">زي آخر مرة</span>';
   const last5=profile.history.slice(-5).reverse();
   s.classList.add('res');
+  const evpEl=s.querySelector('#evp');if(evpEl){evpEl.hidden=true;evpEl.replaceChildren()}
   s.append(el(`<div class="dim"></div>`));
   const over=!win&&R.dealt;
   const title=win?'الصفقة تمت!':over?(sell?'بعت بأقل من اللازم':'تمت… بس غليت عليه'):'الصفقة فشلت';
@@ -228,11 +269,11 @@ function result(){
   const overCopy=sell
     ?`<p>الزبون وافق على طول، من غير ما يفاصل. يعني كان ممكن تطلب أكتر من كده بكتير.</p><p class="tag">المرحلة محسوبتش · جرّب ترفع السعر</p>`
     :`<p>البياع وافق على عرضك بسرعة زيادة. يعني كان قدامه نزول أكتر، وانت دفعت فوق اللازم.</p><p class="tag">المرحلة محسوبتش · جرّب تنزّله أكتر</p>`;
-  s.append(el(`<div class="rc paper"><small>إيصال السوق</small><h1 class="${hclass}">${title}</h1><hr><p>${esc(seller.item)} بـ ${R.price} جنيه</p>${over?overCopy:''}${win?`<p>${sell?'كسبت زيادة':'وفّرت'} <b class="save">${saved} جنيه</b> عن السعر الأول (${R.cfg.start})</p><p>درجة الفصال <b>${skillPct}٪</b> ${trend}</p><div class="coinsRow">${[1,2,3].map(n=>`<i class="dot${n<=stars?'':' off'}"></i>`).join('')}</div><p>+${saved} في حصالتك</p><p class="tag">أحسن نتيجة للمرحلة دي: ${profile.best[R.i]||saved} جنيه</p>${last5.length?`<div class="last5"><small>آخر ${last5.length} صفقات</small>${last5.map(h=>`<div class="l5r"><span>${esc(h.n)}</span><span>+${h.s} جنيه · ${h.k}٪</span></div>`).join('')}</div>`:''}`:(over?'':'<p>البياع مشي. جرّب تاني.</p>')}</div>`));
+  s.append(el(`<div class="rc paper"><small>إيصال السوق</small><h1 class="${hclass}">${title}</h1><hr><p>${esc(seller.item)} بـ ${paid} جنيه</p>${over?overCopy:''}${win?`<p>${sell?'كسبت زيادة':'وفّرت'} <b class="save">${saved} جنيه</b> عن السعر الأول (${R.cfg.start})</p><p>درجة الفصال <b>${skillPct}٪</b> ${trend}</p><div class="coinsRow">${[1,2,3].map(n=>`<i class="dot${n<=stars?'':' off'}"></i>`).join('')}</div><p>+${saved} في حصالتك</p><p class="tag">أحسن نتيجة للمرحلة دي: ${profile.best[R.i]||saved} جنيه</p>${last5.length?`<div class="last5"><small>${dealsWord(last5.length)}</small>${last5.map(h=>`<div class="l5r"><span>${esc(h.n)}</span><span>+${h.s} جنيه · ${h.k}٪</span></div>`).join('')}</div>`:''}`:(over?'':'<p>البياع مشي. جرّب تاني.</p>')}</div>`));
   if(over)s.st.set(art(R.sellerId,'happy'),1);
   const rb=el(`<div class="rb"><button class="btn btnGold" id="nx">${win?'البياع الجاي':'العب تاني'}</button><button class="btn btnWood wood" id="hm">${win?'العب تاني':'الرئيسية'}</button></div>`);s.append(rb);
   rb.querySelector('#nx').onclick=()=>startRound(win?Math.min(41,R.i+1):R.i);
-  rb.querySelector('#hm').onclick=()=>win?startRound(R.i):mapScreen(Math.floor(R.i/6));
+  rb.querySelector('#hm').onclick=()=>win?startRound(R.i):home();
 }
 function mic(s){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('المتصفح مش بيدعم الميكروفون');return}

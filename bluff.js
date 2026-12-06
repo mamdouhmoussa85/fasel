@@ -24,7 +24,11 @@ export function proveClaim(R,ctx,claimId,rng=Math.random){
   if(R.state!=='play')return null;
   const c=R.claim?.find(x=>x.claim_id===claimId);if(!c)return null;
   R.previousPrice=R.price;
-  R.price=Math.round(R.price+(R.cfg.floor-R.price)*(rules().lieBonus??.35));
+  // the hidden true price is cfg.real (cfg.floor no longer exists); never let the price go undefined
+  const real=Number(R.cfg.real),bonus=Number(rules().lieBonus)||.18;
+  const anchor=Number.isFinite(real)&&real>0?real:R.price;
+  const moved=R.price+(anchor-R.price)*bonus;
+  R.price=Number.isFinite(moved)?Math.max(1,Math.round(moved)):R.price;
   R.style++;
   R.claim=R.claim.filter(x=>x.claim_id!==claimId);if(!R.claim.length)R.claim=null;
   R.evidenceOpen=false;
